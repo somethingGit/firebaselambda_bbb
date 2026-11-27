@@ -14,8 +14,8 @@ describe("runLottery", () => {
 
   test("returns one result per lottery, in order", () => {
     const results = runLottery([
-      makeLottery({campsiteIDs: ["a"]}),
-      makeLottery({campsiteIDs: ["b"]}),
+      makeLottery({campsiteIds: ["a"]}),
+      makeLottery({campsiteIds: ["b"]}),
     ]);
     assert.equal(results.length, 2);
     assert.deepEqual(results.map((r) => r.wonSite), [["a"], ["b"]]);
@@ -23,8 +23,8 @@ describe("runLottery", () => {
 
   test("passes every collaborating owner through to the winners", () => {
     const [result] = runLottery([makeLottery({
-      ownerID: ["owner-1", "owner-2", "owner-3"],
-      campsiteIDs: ["site-1", "site-2", "site-3"],
+      ownerId: ["owner-1", "owner-2", "owner-3"],
+      campsiteIds: ["site-1", "site-2", "site-3"],
     })]);
     assert.deepEqual(result.ownersOfCampsite,
       ["owner-1", "owner-2", "owner-3"]);
@@ -32,7 +32,7 @@ describe("runLottery", () => {
   });
 
   test("works with a single owner", () => {
-    const [result] = runLottery([makeLottery({ownerID: ["solo"]})]);
+    const [result] = runLottery([makeLottery({ownerId: ["solo"]})]);
     assert.deepEqual(result.ownersOfCampsite, ["solo"]);
   });
 
@@ -43,13 +43,13 @@ describe("runLottery", () => {
   });
 
   test("picks exactly numberOfWinners unique winners from the entries", () => {
-    const entryIDs = Array.from({length: 50}, (_, i) => `user-${i}`);
+    const entryIds = Array.from({length: 50}, (_, i) => `user-${i}`);
     for (let run = 0; run < 20; run++) {
-      const [result] = runLottery([makeLottery({entryIDs,
+      const [result] = runLottery([makeLottery({entryIds,
         numberOfWinners: 10})]);
       assert.equal(result.winners.length, 10);
       assert.equal(new Set(result.winners).size, 10, "duplicate winner");
-      for (const w of result.winners) assert.ok(entryIDs.includes(w));
+      for (const w of result.winners) assert.ok(entryIds.includes(w));
     }
   });
 
@@ -57,25 +57,25 @@ describe("runLottery", () => {
     // Always picking index 0 means winners are taken in entry order.
     mock.method(Math, "random", () => 0);
     const [result] = runLottery([makeLottery({
-      entryIDs: ["a", "b", "c", "d"], numberOfWinners: 2,
+      entryIds: ["a", "b", "c", "d"], numberOfWinners: 2,
     })]);
     assert.deepEqual(result.winners, ["a", "b"]);
   });
 
   test("everyone wins when entries <= numberOfWinners", () => {
     const [fewer] = runLottery([makeLottery({
-      entryIDs: ["a", "b"], numberOfWinners: 5,
+      entryIds: ["a", "b"], numberOfWinners: 5,
     })]);
     assert.deepEqual(fewer.winners, ["a", "b"]);
 
     const [equal] = runLottery([makeLottery({
-      entryIDs: ["a", "b"], numberOfWinners: 2,
+      entryIds: ["a", "b"], numberOfWinners: 2,
     })]);
     assert.deepEqual(equal.winners, ["a", "b"]);
   });
 
   test("returns no winners when there are no entries", () => {
-    const [result] = runLottery([makeLottery({entryIDs: []})]);
+    const [result] = runLottery([makeLottery({entryIds: []})]);
     assert.deepEqual(result.winners, []);
   });
 
@@ -85,8 +85,8 @@ describe("runLottery", () => {
   });
 
   test("does not mutate the lottery's entry list", () => {
-    const entryIDs = ["a", "b", "c", "d"];
-    runLottery([makeLottery({entryIDs, numberOfWinners: 2})]);
-    assert.deepEqual(entryIDs, ["a", "b", "c", "d"]);
+    const entryIds = ["a", "b", "c", "d"];
+    runLottery([makeLottery({entryIds, numberOfWinners: 2})]);
+    assert.deepEqual(entryIds, ["a", "b", "c", "d"]);
   });
 });

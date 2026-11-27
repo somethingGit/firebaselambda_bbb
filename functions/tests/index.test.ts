@@ -6,16 +6,15 @@ import {installFakeDb} from "./helpers";
 
 afterEach(() => mock.restoreAll());
 
-const call = (uid?: string) => manuallyRunLottery.run({
-  auth: uid ? {uid, token: {}} : undefined,
-  data: {},
+const call = (deviceId?: string) => manuallyRunLottery.run({
+  data: deviceId ? {deviceId} : {},
 } as unknown as CallableRequest);
 
 const isPermissionDenied = (err: unknown) =>
   err instanceof HttpsError && err.code === "permission-denied";
 
 describe("manuallyRunLottery", () => {
-  test("rejects unauthenticated callers", async () => {
+  test("rejects callers without a deviceId", async () => {
     const fake = installFakeDb();
     await assert.rejects(call(), isPermissionDenied);
     assert.equal(fake.batches.length, 0);
@@ -30,7 +29,7 @@ describe("manuallyRunLottery", () => {
   test("rejects users who are not ADMIN", async () => {
     const fake = installFakeDb({
       users: {u1: {role: "OWNER"}},
-      lotteries: [{id: "L1", data: {entryIDs: [], ownerID: ["o"]}}],
+      lotteries: [{id: "L1", data: {entryIds: [], ownerId: ["o"]}}],
     });
     await assert.rejects(call("u1"), isPermissionDenied);
     assert.equal(fake.batches.length, 0);
@@ -40,8 +39,8 @@ describe("manuallyRunLottery", () => {
     const fake = installFakeDb({
       users: {admin: {role: "ADMIN"}},
       lotteries: [{id: "L1", data: {
-        campsiteIDs: ["s"], entryIDs: ["u"], numberOfWinners: 1,
-        ownerID: ["o1", "o2"],
+        campsiteIds: ["s"], entryIds: ["u"], numberOfWinners: 1,
+        ownerId: ["o1", "o2"],
       }}],
     });
     assert.deepEqual(await call("admin"), {success: true});

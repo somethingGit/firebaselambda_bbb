@@ -15,7 +15,7 @@ export async function closeAndSaveWinners(lotteriesList: Lotteries[],
     const batch = db.batch();
 
     const lotteryRef = db.collection("lotteries")
-      .doc(lotteriesList[i].lotteryID);
+      .doc(lotteriesList[i].lotteryId);
     batch.update(lotteryRef, {status: "CLOSED"});
 
     const winnersRef = db.collection("winners").doc();

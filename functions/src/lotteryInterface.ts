@@ -8,11 +8,11 @@ import Timestamp = firestore.Timestamp;
 export interface Lotteries {
     bookingEnd: Timestamp
     bookingStart: Timestamp
-    campsiteIDs: string[]
-    entryIDs: string[]
-    lotteryID: string
+    campsiteIds: string[]
+    entryIds: string[]
+    lotteryId: string
     numberOfWinners: number
-    ownerID: string[]
+    ownerId: string[]
     registrationEnd: Timestamp
     registrationStart: Timestamp
     status: string

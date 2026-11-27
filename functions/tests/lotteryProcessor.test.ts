@@ -15,17 +15,17 @@ describe("processLottery", () => {
   test("runs, closes and saves winners for every ended lottery", async () => {
     const fake = installFakeDb({lotteries: [
       {id: "solo", data: {
-        campsiteIDs: ["site-1"],
-        entryIDs: ["u1", "u2", "u3"],
+        campsiteIds: ["site-1"],
+        entryIds: ["u1", "u2", "u3"],
         numberOfWinners: 2,
-        ownerID: ["owner-1"],
+        ownerId: ["owner-1"],
         status: "OPEN",
       }},
       {id: "shared", data: {
-        campsiteIDs: ["site-2", "site-3"],
-        entryIDs: ["u4"],
+        campsiteIds: ["site-2", "site-3"],
+        entryIds: ["u4"],
         numberOfWinners: 3,
-        ownerID: ["owner-2", "owner-3"],
+        ownerId: ["owner-2", "owner-3"],
         status: "OPEN",
       }},
     ]});
@@ -49,15 +49,4 @@ describe("processLottery", () => {
     assert.deepEqual(shared.sets[0].data.wonSite, ["site-2", "site-3"]);
     assert.deepEqual(shared.sets[0].data.winners, ["u4"]);
   });
-
-  test("saves legacy single-owner lotteries with an owner array",
-    async () => {
-      const fake = installFakeDb({lotteries: [{id: "legacy", data: {
-        campsiteIDs: ["site-1"], entryIDs: ["u1"], numberOfWinners: 1,
-        ownerID: "owner-1", status: "OPEN",
-      }}]});
-      await processLottery();
-      assert.deepEqual(fake.batches[0].sets[0].data.ownersOfCampsite,
-        ["owner-1"]);
-    });
 });

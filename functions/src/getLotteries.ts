@@ -17,15 +17,9 @@ export async function getActiveLotteries(): Promise<Lotteries[]> {
   const lotteries: Lotteries[] = [];
   snapshot.forEach((doc) => {
     const lottery = doc.data() as Lotteries;
-    lottery.lotteryID = doc.id;
-    // Lotteries saved before multi-owner support store a single owner
-    // string; convert them so every lottery has an array of owners.
-    const ownerID: unknown = lottery.ownerID;
-    if (typeof ownerID === "string") {
-      lottery.ownerID = [ownerID];
-    } else if (!Array.isArray(ownerID)) {
-      lottery.ownerID = [];
-    }
+    lottery.lotteryId = doc.id;
+    if (!Array.isArray(lottery.entryIds)) lottery.entryIds = [];
+    if (!Array.isArray(lottery.campsiteIds)) lottery.campsiteIds = [];
     lotteries.push(lottery);
   });
 

@@ -25,7 +25,7 @@ describe("closeAndSaveWinners", () => {
   test("closes the lottery and saves winners in one batch", async () => {
     const fake = installFakeDb();
     const winners = makeWinners(["owner-1", "owner-2"]);
-    await closeAndSaveWinners([makeLottery({lotteryID: "L1"})], [winners]);
+    await closeAndSaveWinners([makeLottery({lotteryId: "L1"})], [winners]);
 
     assert.equal(fake.batches.length, 1);
     const [batch] = fake.batches;
@@ -42,7 +42,7 @@ describe("closeAndSaveWinners", () => {
     const w1 = makeWinners(["owner-1"]);
     const w2 = makeWinners(["owner-2", "owner-3"]);
     await closeAndSaveWinners(
-      [makeLottery({lotteryID: "L1"}), makeLottery({lotteryID: "L2"})],
+      [makeLottery({lotteryId: "L1"}), makeLottery({lotteryId: "L2"})],
       [w1, w2]);
 
     assert.equal(fake.batches.length, 2);
@@ -56,7 +56,7 @@ describe("closeAndSaveWinners", () => {
   test("writes each winners record to a new auto-id document", async () => {
     const fake = installFakeDb();
     await closeAndSaveWinners(
-      [makeLottery({lotteryID: "L1"}), makeLottery({lotteryID: "L2"})],
+      [makeLottery({lotteryId: "L1"}), makeLottery({lotteryId: "L2"})],
       [makeWinners(["a"]), makeWinners(["b"])]);
     const paths = fake.batches.map((b) => b.sets[0].path);
     assert.notEqual(paths[0], paths[1]);
