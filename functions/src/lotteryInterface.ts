@@ -12,7 +12,7 @@ export interface Lotteries {
     entryIDs: string[]
     lotteryID: string
     numberOfWinners: number
-    ownerID: string
+    ownerID: string[]
     registrationEnd: Timestamp
     registrationStart: Timestamp
     status: string

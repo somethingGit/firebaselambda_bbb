@@ -49,10 +49,10 @@ export function runLottery(lotteriesList: Lotteries[]): WinnersInterface[] {
   const winDate = Timestamp.fromDate(new Date());
   for (let i = 0; i < lotteriesList.length; i++) {
     const wonSite: string[] = lotteriesList[i].campsiteIDs;
-    const ownerOfCampsite: string = lotteriesList[i].ownerID;
+    const ownersOfCampsite: string[] = lotteriesList[i].ownerID;
     const winners: string[] = randomizeLottery(lotteriesList[i].entryIDs,
       lotteriesList[i].numberOfWinners);
-    winnersList.push({winners, wonSite, winDate, ownerOfCampsite});
+    winnersList.push({winners, wonSite, winDate, ownersOfCampsite});
   }
   return winnersList;
 }
