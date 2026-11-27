@@ -21,12 +21,13 @@ export const db = admin.firestore();
 // Only admins can run the lottery manually
 export const manuallyRunLottery = onCall(
   async (request) => {
-    if (!request.auth) {
+    const deviceId = request.data?.deviceId;
+    if (typeof deviceId !== "string" || deviceId.length === 0) {
       throw new HttpsError("permission-denied", "Invalid Permission.");
     }
 
     // Look up the user to check if they have the ADMIN role
-    const user = await db.collection("users").doc(request.auth.uid).get();
+    const user = await db.collection("users").doc(deviceId).get();
     if (!user.exists || user.data()?.role !== "ADMIN") {
       throw new HttpsError("permission-denied", "Invalid Permission.");
     }
