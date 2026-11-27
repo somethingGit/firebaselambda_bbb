@@ -7,10 +7,12 @@ import {closeAndSaveWinners} from "./lotteryCloser";
 
 /**
  * Processes all active lotteries.
+ *
+ * @param {boolean} manual Dictates if it is run manually
  */
-export async function processLottery() {
+export async function processLottery(manual = false) {
   // Fetch all lotteries that have ended.
-  const lotteriesEnded: Lotteries[] = await getActiveLotteries();
+  const lotteriesEnded: Lotteries[] = await getActiveLotteries(manual);
 
   const lotteryWinners: WinnersInterface[] = runLottery(lotteriesEnded);
 

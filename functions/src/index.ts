@@ -31,7 +31,7 @@ export const manuallyRunLottery = onCall(
     if (!user.exists || user.data()?.role !== "ADMIN") {
       throw new HttpsError("permission-denied", "Invalid Permission.");
     }
-    await processLottery();
+    await processLottery(true);
     return {success: true};
   }
 );
@@ -40,5 +40,5 @@ exports.runLottery = onSchedule({
   schedule: "every day 00:00",
   timeZone: "America/Edmonton",
 }, async () => {
-  await processLottery();
+  await processLottery(false);
 });

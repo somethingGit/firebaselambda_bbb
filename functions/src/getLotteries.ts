@@ -5,13 +5,23 @@ import {db} from "./index";
 
 /**
  * Grabs all lotteries that have ended for the day and are also still showing
- * up as OPEN.
+ * up as OPEN when run automatically. Provides functionality for when it is
+ * manually run where it omits the date.
+ *
+ * @param {boolean} manual Tells if it was a manual run
  */
-export async function getActiveLotteries(): Promise<Lotteries[]> {
+export async function getActiveLotteries(manual: boolean):
+    Promise<Lotteries[]> {
   // Grabs all lotteries that should have ended but are listed as OPEN.
-  const snapshot = await db.collection("lotteries")
-    .where("registrationEnd", "<=", Timestamp.now())
-    .where("status", "==", "OPEN").get();
+  let snapshot;
+  if (manual) {
+    snapshot = await db.collection("lotteries")
+      .where("status", "==", "OPEN").get();
+  } else {
+    snapshot = await db.collection("lotteries")
+      .where("registrationEnd", "<=", Timestamp.now())
+      .where("status", "==", "OPEN").get();
+  }
 
   // Converts the lotteries over to a js class
   const lotteries: Lotteries[] = [];
