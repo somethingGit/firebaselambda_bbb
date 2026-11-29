@@ -11,7 +11,7 @@ import {setGlobalOptions} from "firebase-functions";
 import {onSchedule} from "firebase-functions/scheduler";
 import {processLottery} from "./lotteryProcessor";
 import {HttpsError, onCall} from "firebase-functions/https";
-import {onDocumentUpdated} from "firebase-functions/firestore";
+import {onDocumentCreated, onDocumentUpdated} from "firebase-functions/firestore";
 import * as admin from "firebase-admin";
 
 admin.initializeApp();
@@ -112,4 +112,21 @@ export const notifyReservationStatus = onDocumentUpdated(
       );
     }
   }
+);
+
+/**
+ * Confirms a new reservation to its entrant. Reservations are created already
+ * CONFIRMED, so notifyReservationStatus (updates only) never sees them.
+ */
+export const notifyReservationCreated = onDocumentCreated(
+    "reservations/{id}",
+    async (event) => {
+        const reservation = event.data?.data();
+        if (reservation?.status !== "CONFIRMED") return;
+        await pushTo(
+            reservation.entrantId,
+            "Reservation Confirmed!",
+            "Your campsite reservation has been confirmed."
+        );
+    }
 );
