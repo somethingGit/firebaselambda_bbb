@@ -18,14 +18,14 @@ describe("processLottery", () => {
         campsiteIds: ["site-1"],
         entryIds: ["u1", "u2", "u3"],
         numberOfWinners: 2,
-        ownerId: ["owner-1"],
+        ownerIds: ["owner-1"],
         status: "OPEN",
       }},
       {id: "shared", data: {
         campsiteIds: ["site-2", "site-3"],
         entryIds: ["u4"],
         numberOfWinners: 3,
-        ownerId: ["owner-2", "owner-3"],
+        ownerIds: ["owner-2", "owner-3"],
         status: "OPEN",
       }},
     ]});

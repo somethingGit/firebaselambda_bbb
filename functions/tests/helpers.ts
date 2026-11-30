@@ -101,7 +101,7 @@ export function makeLottery(overrides: Partial<Lotteries> = {}): Lotteries {
     entryIds: ["user-1", "user-2", "user-3"],
     lotteryId: "lottery-1",
     numberOfWinners: 1,
-    ownerId: ["owner-1"],
+    ownerIds: ["owner-1"],
     registrationEnd: now,
     registrationStart: now,
     status: "OPEN",

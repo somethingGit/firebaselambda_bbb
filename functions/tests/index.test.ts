@@ -29,7 +29,7 @@ describe("manuallyRunLottery", () => {
   test("rejects users who are not ADMIN", async () => {
     const fake = installFakeDb({
       users: {u1: {role: "OWNER"}},
-      lotteries: [{id: "L1", data: {entryIds: [], ownerId: ["o"]}}],
+      lotteries: [{id: "L1", data: {entryIds: [], ownerIds: ["o"]}}],
     });
     await assert.rejects(call("u1"), isPermissionDenied);
     assert.equal(fake.batches.length, 0);
@@ -40,7 +40,7 @@ describe("manuallyRunLottery", () => {
       users: {admin: {role: "ADMIN"}},
       lotteries: [{id: "L1", data: {
         campsiteIds: ["s"], entryIds: ["u"], numberOfWinners: 1,
-        ownerId: ["o1", "o2"],
+        ownerIds: ["o1", "o2"],
       }}],
     });
     assert.deepEqual(await call("admin"), {success: true});

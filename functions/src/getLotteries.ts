@@ -30,6 +30,7 @@ export async function getActiveLotteries(manual: boolean):
     lottery.lotteryId = doc.id;
     if (!Array.isArray(lottery.entryIds)) lottery.entryIds = [];
     if (!Array.isArray(lottery.campsiteIds)) lottery.campsiteIds = [];
+    if (!Array.isArray(lottery.ownerIds)) lottery.ownerIds = [];
     lotteries.push(lottery);
   });
 

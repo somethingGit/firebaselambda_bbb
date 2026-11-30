@@ -23,7 +23,7 @@ describe("runLottery", () => {
 
   test("passes every collaborating owner through to the winners", () => {
     const [result] = runLottery([makeLottery({
-      ownerId: ["owner-1", "owner-2", "owner-3"],
+      ownerIds: ["owner-1", "owner-2", "owner-3"],
       campsiteIds: ["site-1", "site-2", "site-3"],
     })]);
     assert.deepEqual(result.ownersOfCampsite,
@@ -32,7 +32,7 @@ describe("runLottery", () => {
   });
 
   test("works with a single owner", () => {
-    const [result] = runLottery([makeLottery({ownerId: ["solo"]})]);
+    const [result] = runLottery([makeLottery({ownerIds: ["solo"]})]);
     assert.deepEqual(result.ownersOfCampsite, ["solo"]);
   });
 
