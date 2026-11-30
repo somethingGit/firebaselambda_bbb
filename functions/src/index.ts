@@ -119,14 +119,14 @@ export const notifyReservationStatus = onDocumentUpdated(
  * CONFIRMED, so notifyReservationStatus (updates only) never sees them.
  */
 export const notifyReservationCreated = onDocumentCreated(
-    "reservations/{id}",
-    async (event) => {
-        const reservation = event.data?.data();
-        if (reservation?.status !== "CONFIRMED") return;
-        await pushTo(
-            reservation.entrantId,
-            "Reservation Confirmed!",
-            "Your campsite reservation has been confirmed."
-        );
-    }
+  "reservations/{id}",
+  async (event) => {
+    const reservation = event.data?.data();
+    if (reservation?.status !== "CONFIRMED") return;
+    await pushTo(
+      reservation.entrantId,
+      "Reservation Confirmed!",
+      "Your campsite reservation has been confirmed."
+    );
+  }
 );
