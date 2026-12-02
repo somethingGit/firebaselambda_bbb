@@ -46,13 +46,27 @@ describe("getActiveLotteries", () => {
 
   test("reads the field names the app actually stores", async () => {
     installFakeDb({lotteries: [{id: "real", data: {
-      ownerIds: ["owner-1"], entryIds: ["u1"], campsiteIds: ["s1"],
+      ownerIds: ["owner-1"], campsiteIds: ["s1"],
     }}]});
     const [lottery] = await getActiveLotteries(false);
     assert.deepEqual(lottery.ownerIds, ["owner-1"]);
-    assert.deepEqual(lottery.entryIds, ["u1"]);
     assert.deepEqual(lottery.campsiteIds, ["s1"]);
   });
+
+  test("builds entryIds from IN_WAITLIST entries, not the lottery's list",
+    async () => {
+      installFakeDb({
+        lotteries: [{id: "L1", data: {entryIds: []}}], // wiped by an edit
+        waitlistEntries: [
+          {id: "L1_u1", data: {lotteryId: "L1", status: "IN_WAITLIST"}},
+          {id: "L1_u2", data: {lotteryId: "L1", status: "IN_WAITLIST"}},
+          {id: "L1_u3", data: {lotteryId: "L1", status: "DECLINED"}},
+          {id: "L2_u1", data: {lotteryId: "L2", status: "IN_WAITLIST"}},
+        ],
+      });
+      const [lottery] = await getActiveLotteries(false);
+      assert.deepEqual(lottery.entryIds, ["L1_u1", "L1_u2"]);
+    });
 
   test("defaults missing entry, campsite and owner lists to empty", async () => {
     installFakeDb({lotteries: [{id: "bare", data: {status: "OPEN"}}]});

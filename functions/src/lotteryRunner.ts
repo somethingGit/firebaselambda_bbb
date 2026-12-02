@@ -1,7 +1,6 @@
 import {Lotteries} from "./lotteryInterface";
 import {WinnersInterface} from "./winnersInterface";
-import {firestore} from "firebase-admin";
-import Timestamp = firestore.Timestamp;
+import {Timestamp} from "firebase-admin/firestore";
 
 /**
  * A random number generator that just makes random numbers.

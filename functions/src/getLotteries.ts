@@ -1,6 +1,5 @@
 import {Lotteries} from "./lotteryInterface";
-import {firestore} from "firebase-admin";
-import Timestamp = firestore.Timestamp;
+import {Timestamp} from "firebase-admin/firestore";
 import {db} from "./index";
 
 /**
@@ -28,11 +27,19 @@ export async function getActiveLotteries(manual: boolean):
   snapshot.forEach((doc) => {
     const lottery = doc.data() as Lotteries;
     lottery.lotteryId = doc.id;
-    if (!Array.isArray(lottery.entryIds)) lottery.entryIds = [];
     if (!Array.isArray(lottery.campsiteIds)) lottery.campsiteIds = [];
     if (!Array.isArray(lottery.ownerIds)) lottery.ownerIds = [];
     lotteries.push(lottery);
   });
+
+  // Draw from the real waitlist, not lottery.entryIds, which the app's
+  // edit screen can wipe.
+  for (const lottery of lotteries) {
+    const entries = await db.collection("waitlistEntries")
+      .where("lotteryId", "==", lottery.lotteryId)
+      .where("status", "==", "IN_WAITLIST").get();
+    lottery.entryIds = entries.docs.map((doc) => doc.id);
+  }
 
   return lotteries;
 }

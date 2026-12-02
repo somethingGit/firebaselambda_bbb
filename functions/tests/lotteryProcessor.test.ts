@@ -13,22 +13,28 @@ describe("processLottery", () => {
   });
 
   test("runs, closes and saves winners for every ended lottery", async () => {
-    const fake = installFakeDb({lotteries: [
-      {id: "solo", data: {
-        campsiteIds: ["site-1"],
-        entryIds: ["u1", "u2", "u3"],
-        numberOfWinners: 2,
-        ownerIds: ["owner-1"],
-        status: "OPEN",
-      }},
-      {id: "shared", data: {
-        campsiteIds: ["site-2", "site-3"],
-        entryIds: ["u4"],
-        numberOfWinners: 3,
-        ownerIds: ["owner-2", "owner-3"],
-        status: "OPEN",
-      }},
-    ]});
+    const entry = (lotteryId: string, user: string) => ({
+      id: `${lotteryId}_${user}`,
+      data: {lotteryId, entrantId: user, status: "IN_WAITLIST"},
+    });
+    const fake = installFakeDb({
+      lotteries: [
+        {id: "solo", data: {
+          campsiteIds: ["site-1"],
+          numberOfWinners: 2,
+          ownerIds: ["owner-1"],
+          status: "OPEN",
+        }},
+        {id: "shared", data: {
+          campsiteIds: ["site-2", "site-3"],
+          numberOfWinners: 3,
+          ownerIds: ["owner-2", "owner-3"],
+          status: "OPEN",
+        }},
+      ],
+      waitlistEntries: [entry("solo", "u1"), entry("solo", "u2"),
+        entry("solo", "u3"), entry("shared", "u4")],
+    });
 
     await processLottery();
 
@@ -36,17 +42,22 @@ describe("processLottery", () => {
     assert.ok(fake.batches.every((b) => b.committed));
 
     const [solo, shared] = fake.batches;
-    assert.deepEqual(solo.updates,
-      [{path: "lotteries/solo", data: {status: "CLOSED"}}]);
+    assert.deepEqual(solo.updates[0],
+      {path: "lotteries/solo", data: {status: "CLOSED"}});
+    const soloStatuses = solo.updates.slice(1).map((u) => u.data.status);
+    assert.equal(soloStatuses.filter((s) => s === "WON").length, 2);
+    assert.equal(soloStatuses.filter((s) => s === "LOST").length, 1);
     assert.deepEqual(solo.sets[0].data.ownersOfCampsite, ["owner-1"]);
     assert.deepEqual(solo.sets[0].data.wonSite, ["site-1"]);
     assert.equal((solo.sets[0].data.winners as string[]).length, 2);
 
-    assert.deepEqual(shared.updates,
-      [{path: "lotteries/shared", data: {status: "CLOSED"}}]);
+    assert.deepEqual(shared.updates, [
+      {path: "lotteries/shared", data: {status: "CLOSED"}},
+      {path: "waitlistEntries/shared_u4", data: {status: "WON"}},
+    ]);
     assert.deepEqual(shared.sets[0].data.ownersOfCampsite,
       ["owner-2", "owner-3"]);
     assert.deepEqual(shared.sets[0].data.wonSite, ["site-2", "site-3"]);
-    assert.deepEqual(shared.sets[0].data.winners, ["u4"]);
+    assert.deepEqual(shared.sets[0].data.winners, ["shared_u4"]);
   });
 });

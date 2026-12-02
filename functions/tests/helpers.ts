@@ -32,6 +32,7 @@ export interface FakeDb {
  */
 export function installFakeDb(seed: {
   lotteries?: FakeDoc[]
+  waitlistEntries?: FakeDoc[]
   users?: Record<string, Data>
 } = {}): FakeDb {
   const fake: FakeDb = {whereCalls: [], batches: []};
@@ -47,16 +48,32 @@ export function installFakeDb(seed: {
   });
 
   const collectionRef = (name: string) => {
+    const equals: {field: string, value: unknown}[] = [];
     const query = {
       where: (field: string, op: string, value: unknown) => {
         fake.whereCalls.push({collection: name, field, op, value});
+        if (op === "==") equals.push({field, value});
         return query;
       },
       get: async () => {
-        const docs = name === "lotteries" ? seed.lotteries ?? [] : [];
+        let docs: FakeDoc[] = [];
+        if (name === "lotteries") docs = seed.lotteries ?? [];
+        if (name === "waitlistEntries") {
+          // Apply == filters so tests can check entries from other
+          // lotteries are left alone.
+          docs = (seed.waitlistEntries ?? []).filter((d) =>
+            equals.every((e) => d.data[e.field] === e.value));
+        }
+        const snapshots = docs.map((d) => ({
+          id: d.id,
+          data: () => ({...d.data}),
+          get: (field: string) => d.data[field],
+          ref: docRef(name, d.id),
+        }));
         return {
-          forEach: (cb: (doc: {id: string, data: () => Data}) => void) =>
-            docs.forEach((d) => cb({id: d.id, data: () => ({...d.data})})),
+          docs: snapshots,
+          forEach: (cb: (doc: typeof snapshots[number]) => void) =>
+            snapshots.forEach(cb),
         };
       },
       doc: (id?: string) => docRef(name, id ?? `auto-${++autoId}`),

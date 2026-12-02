@@ -9,7 +9,7 @@ import Timestamp = firestore.Timestamp;
 afterEach(() => mock.restoreAll());
 
 const makeWinners = (owners: string[]): WinnersInterface => ({
-  winners: ["user-1"],
+  winners: ["L1_user-1"], // Waitlist entry IDs
   wonSite: ["site-1"],
   ownersOfCampsite: owners,
   winDate: Timestamp.now(),
@@ -60,5 +60,53 @@ describe("closeAndSaveWinners", () => {
       [makeWinners(["a"]), makeWinners(["b"])]);
     const paths = fake.batches.map((b) => b.sets[0].path);
     assert.notEqual(paths[0], paths[1]);
+  });
+
+  test("marks winners WON and losers LOST in the same batch", async () => {
+    const fake = installFakeDb({waitlistEntries: [
+      {id: "L1_user-1", data: {entrantId: "user-1", lotteryId: "L1",
+        status: "IN_WAITLIST"}},
+      {id: "L1_user-2", data: {entrantId: "user-2", lotteryId: "L1",
+        status: "IN_WAITLIST"}},
+    ]});
+    await closeAndSaveWinners([makeLottery({lotteryId: "L1"})],
+      [makeWinners(["owner-1"])]);
+
+    const [batch] = fake.batches;
+    assert.ok(batch.committed);
+    assert.deepEqual(batch.updates, [
+      {path: "lotteries/L1", data: {status: "CLOSED"}},
+      {path: "waitlistEntries/L1_user-1", data: {status: "WON"}},
+      {path: "waitlistEntries/L1_user-2", data: {status: "LOST"}},
+    ]);
+  });
+
+  test("leaves entries that are no longer IN_WAITLIST alone", async () => {
+    const fake = installFakeDb({waitlistEntries: [
+      {id: "L1_user-1", data: {entrantId: "user-1", lotteryId: "L1",
+        status: "DECLINED"}},
+      {id: "L1_user-2", data: {entrantId: "user-2", lotteryId: "L1",
+        status: "ACCEPTED"}},
+    ]});
+    await closeAndSaveWinners([makeLottery({lotteryId: "L1"})],
+      [makeWinners(["owner-1"])]);
+
+    assert.deepEqual(fake.batches[0].updates,
+      [{path: "lotteries/L1", data: {status: "CLOSED"}}]);
+  });
+
+  test("only marks the entry for the lottery the user won", async () => {
+    const fake = installFakeDb({waitlistEntries: [
+      {id: "L1_user-1", data: {entrantId: "user-1", lotteryId: "L1",
+        status: "IN_WAITLIST"}},
+      {id: "L2_user-1", data: {entrantId: "user-1", lotteryId: "L2",
+        status: "IN_WAITLIST"}},
+    ]});
+    await closeAndSaveWinners([makeLottery({lotteryId: "L1"})],
+      [makeWinners(["owner-1"])]);
+
+    const wonPaths = fake.batches[0].updates
+      .filter((u) => u.data.status === "WON").map((u) => u.path);
+    assert.deepEqual(wonPaths, ["waitlistEntries/L1_user-1"]);
   });
 });
